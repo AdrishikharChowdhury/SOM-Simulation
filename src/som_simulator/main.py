@@ -1,7 +1,7 @@
 import numpy as np
 
-from .constants import MAX_EPOCHS
-from .core import train_epoch
+from som_simulator.training import epoch_loop
+
 from .models import TrainingData
 
 
@@ -14,10 +14,6 @@ def epoch_show(training_data, weights):
 
 def main() -> None:
     rng = np.random.default_rng()
-    previous_bmus = None
-    previous_weights = None
-    epoch_count = 0
-
     number_of_data = int(input("Enter the number of vectors you want to input: "))
     size_of_data = int(input("Enter the size of the each training data: "))
     training_data = np.empty(number_of_data, dtype=object)
@@ -32,34 +28,12 @@ def main() -> None:
         training_data[i] = training_input
     weights = rng.uniform(0, 1, size=(number_of_weights, size_of_data))
 
+    weights, epoch_count, converged = epoch_loop(training_data, weights, learning_rate)
+
     epoch_show(training_data, weights)
 
-    # Euclidean Distance Calculation
-    while epoch_count < MAX_EPOCHS:
-        epoch_count += 1
-
-        current_bmus = train_epoch(training_data, weights, learning_rate)
-
-        print(f"\nEpoch: {epoch_count}")
-
-        for data, bmu in zip(training_data, current_bmus):
-            data.unit_test = bmu
-
-        epoch_show(training_data, weights)
-
-        if (
-            previous_bmus is not None
-            and previous_weights is not None
-            and previous_bmus == current_bmus
-            and np.allclose(previous_weights, weights, atol=1e-5, rtol=0)
-        ):
-            print("\nFeature map converged!")
-            break
-
-        previous_bmus = current_bmus.copy()
-        previous_weights = weights.copy()
-    else:
-        print("\nMaximum epoch limit reached.")
+    if converged:
+        print(f"\nFeature map converged and took {epoch_count} epochs")
 
 
 if __name__ == "__main__":
