@@ -1,12 +1,6 @@
 import numpy as np
 
-from .constants import (
-    epoch_count,
-    max_epochs,
-    previous_bmus,
-    previous_weights,
-    rng,
-)
+from .constants import MAX_EPOCHS
 from .models import TrainingData
 
 
@@ -51,7 +45,10 @@ def epoch(training_data, weights, learning_rate):
 
 
 def main() -> None:
-    global epoch_count, previous_bmus, previous_weights, rng
+    rng = np.random.default_rng()
+    previous_bmus = None
+    previous_weights = None
+    epoch_count = 0
 
     number_of_data = int(input("Enter the number of vectors you want to input: "))
     size_of_data = int(input("Enter the size of the each training data: "))
@@ -70,7 +67,7 @@ def main() -> None:
     epoch_show(training_data, weights)
 
     # Euclidean Distance Calculation
-    while epoch_count < max_epochs:
+    while epoch_count < MAX_EPOCHS:
         epoch_count += 1
 
         current_bmus = epoch(training_data, weights, learning_rate)
