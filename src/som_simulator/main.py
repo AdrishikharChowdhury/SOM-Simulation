@@ -1,15 +1,8 @@
 import numpy as np
 
 from .constants import MAX_EPOCHS
+from .core import train_epoch
 from .models import TrainingData
-
-
-def get_euclidean_distance(data, weight) -> float:
-    return np.sum((weight - data) ** 2)
-
-
-def weight_updation(weights, learning_rate, data):
-    return weights + learning_rate * (data - weights)
 
 
 def epoch_show(training_data, weights):
@@ -17,22 +10,6 @@ def epoch_show(training_data, weights):
     for training in training_data:
         training.display()
     print("\nNew Weights:\n", weights)
-
-
-def epoch(training_data, weights, learning_rate):
-    current_bmus = []
-
-    for data in training_data:
-        distances = [
-            get_euclidean_distance(data.training_input, weight) for weight in weights
-        ]
-
-        idx = np.argmin(distances)
-
-        weights[idx] = weight_updation(weights[idx], learning_rate, data.training_input)
-        current_bmus.append(idx)
-
-    return current_bmus
 
 
 def main() -> None:
@@ -61,7 +38,7 @@ def main() -> None:
     while epoch_count < MAX_EPOCHS:
         epoch_count += 1
 
-        current_bmus = epoch(training_data, weights, learning_rate)
+        current_bmus = train_epoch(training_data, weights, learning_rate)
 
         print(f"\nEpoch: {epoch_count}")
 
