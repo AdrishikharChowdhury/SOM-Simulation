@@ -1,8 +1,8 @@
 import numpy as np
 
-from som_simulator.constants import MAX_EPOCHS
-from som_simulator.core import train_epoch
-from som_simulator.display import epoch_show
+from .constants import MAX_EPOCHS
+from .core import train_epoch
+from .display import epoch_show
 
 
 def epoch_loop(training_data, weights, learning_rate):

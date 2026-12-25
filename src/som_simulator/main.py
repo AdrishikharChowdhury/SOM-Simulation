@@ -1,9 +1,8 @@
 import numpy as np
 
-from som_simulator.display import epoch_show
-from som_simulator.training import epoch_loop
-
+from .display import epoch_show
 from .models import TrainingData
+from .training import epoch_loop
 
 
 def main() -> None:
