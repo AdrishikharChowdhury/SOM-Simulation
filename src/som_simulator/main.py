@@ -1,5 +1,13 @@
 import numpy as np
 
+from .constants import (
+    epoch_count,
+    max_epochs,
+    previous_bmus,
+    previous_weights,
+    rng,
+)
+
 
 class TrainingData:
     def __init__(self, training_input, unit_test) -> None:
@@ -53,25 +61,25 @@ def epoch(training_data, weights, learning_rate):
 
 
 def main() -> None:
-    rng = np.random.default_rng()
+    global epoch_count,previous_bmus,previous_weights,rng
+    
     number_of_data = int(input("Enter the number of vectors you want to input: "))
     size_of_data = int(input("Enter the size of the each training data: "))
     training_data = np.empty(number_of_data, dtype=object)
     learning_rate = rng.uniform(0, 1)
+    number_of_weights = int(
+        input("Enter the number of weight vectors you want to input: ")
+    )
 
     # Training Set Object Making
     for i in range(number_of_data):
         training_input = TrainingData(rng.integers(0, 2, size=size_of_data), -1)
         training_data[i] = training_input
-    weights = rng.uniform(0, 1, size=(2, size_of_data))
+    weights = rng.uniform(0, 1, size=(number_of_weights, size_of_data))
 
     epoch_show(training_data, weights)
 
     # Euclidean Distance Calculation
-    previous_bmus = None
-    epoch_count = 0
-    max_epochs = 1000
-
     while epoch_count < max_epochs:
         epoch_count += 1
 
@@ -79,17 +87,22 @@ def main() -> None:
 
         print(f"\nEpoch: {epoch_count}")
 
-
         for data, bmu in zip(training_data, current_bmus):
             data.unit_test = bmu
 
         epoch_show(training_data, weights)
 
-        if previous_bmus == current_bmus:
+        if (
+            previous_bmus is not None
+            and previous_weights is not None
+            and previous_bmus == current_bmus
+            and np.allclose(previous_weights, weights, atol=1e-5, rtol=0)
+        ):
             print("\nFeature map converged!")
             break
 
         previous_bmus = current_bmus.copy()
+        previous_weights = weights.copy()
     else:
         print("\nMaximum epoch limit reached.")
 
