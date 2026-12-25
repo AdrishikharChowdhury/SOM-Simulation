@@ -7,17 +7,7 @@ from .constants import (
     previous_weights,
     rng,
 )
-
-
-class TrainingData:
-    def __init__(self, training_input, unit_test) -> None:
-        self.training_input = training_input
-        self.unit_test = unit_test
-
-    def display(self):
-        print(
-            self.training_input, "\t", "N/A" if self.unit_test == -1 else self.unit_test
-        )
+from .models import TrainingData
 
 
 def get_euclidean_distance(data, weight) -> float:
@@ -61,8 +51,8 @@ def epoch(training_data, weights, learning_rate):
 
 
 def main() -> None:
-    global epoch_count,previous_bmus,previous_weights,rng
-    
+    global epoch_count, previous_bmus, previous_weights, rng
+
     number_of_data = int(input("Enter the number of vectors you want to input: "))
     size_of_data = int(input("Enter the size of the each training data: "))
     training_data = np.empty(number_of_data, dtype=object)
