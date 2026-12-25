@@ -1,7 +1,12 @@
+from dataclasses import dataclass
+
+import numpy as np
+
+
+@dataclass
 class TrainingData:
-    def __init__(self, training_input, unit_test) -> None:
-        self.training_input = training_input
-        self.unit_test = unit_test
+    training_input: np.ndarray
+    unit_test: int = -1
 
     def display(self):
         print(

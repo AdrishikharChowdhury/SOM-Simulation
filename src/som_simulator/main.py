@@ -5,20 +5,11 @@ from .models import TrainingData
 
 
 def get_euclidean_distance(data, weight) -> float:
-    edistance = 0.0
-    for i in range(len(data)):
-        edistance += (weight[i] - data[i]) ** 2
-
-    return edistance
+    return np.sum((weight - data) ** 2)
 
 
 def weight_updation(weights, learning_rate, data):
-    new_weights = np.empty_like(weights)
-    new_weight = 0.0
-    for idx, weight in enumerate(weights):
-        new_weight = weight + learning_rate * (data[idx] - weight)
-        new_weights[idx] = new_weight
-    return new_weights
+    return weights + learning_rate * (data - weights)
 
 
 def epoch_show(training_data, weights):
