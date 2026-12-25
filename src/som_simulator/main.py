@@ -23,8 +23,6 @@ def main() -> None:
 
     weights, epoch_count, converged = epoch_loop(training_data, weights, learning_rate)
 
-    epoch_show(training_data, weights)
-
     if converged:
         print(f"\nFeature map converged and took {epoch_count} epochs")
 
