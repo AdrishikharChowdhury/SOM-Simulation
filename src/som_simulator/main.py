@@ -12,23 +12,86 @@ class TrainingData:
         )
 
 
-def main() -> None:
-    rng = np.random.default_rng(seed=1)
-    number_of_data = int(input("Enter the number of vectors you want to input: "))
-    size_of_data = int(input("Enter the size of the each training data: "))
-    training_data = np.empty(number_of_data, dtype=object)
+def get_euclidean_distance(data, weight) -> float:
+    edistance = 0.0
+    for i in range(len(data)):
+        edistance += (weight[i] - data[i]) ** 2
 
-    for i in range(number_of_data):
-        training_input = TrainingData(rng.integers(0, 2, size=size_of_data), -1)
-        training_data[i] = training_input
+    return edistance
 
-    weights = rng.uniform(0, 1, size=(2, 3))
 
+def weight_updation(weights, learning_rate, data):
+    new_weights = np.empty_like(weights)
+    new_weight = 0.0
+    for idx, weight in enumerate(weights):
+        new_weight = weight + learning_rate * (data[idx] - weight)
+        new_weights[idx] = new_weight
+    return new_weights
+
+
+def epoch_show(training_data, weights):
     print("\nTraining Data    Unit Test")
     for training in training_data:
         training.display()
+    print("\nNew Weights:\n", weights)
 
-    print("\nWeights:\n", weights)
+
+def epoch(training_data, weights, learning_rate):
+    current_bmus = []
+
+    for data in training_data:
+        distances = [
+            get_euclidean_distance(data.training_input, weight) for weight in weights
+        ]
+
+        idx = np.argmin(distances)
+
+        weights[idx] = weight_updation(weights[idx], learning_rate, data.training_input)
+        current_bmus.append(idx)
+
+    return current_bmus
+
+
+def main() -> None:
+    rng = np.random.default_rng()
+    number_of_data = int(input("Enter the number of vectors you want to input: "))
+    size_of_data = int(input("Enter the size of the each training data: "))
+    training_data = np.empty(number_of_data, dtype=object)
+    learning_rate = rng.uniform(0, 1)
+
+    # Training Set Object Making
+    for i in range(number_of_data):
+        training_input = TrainingData(rng.integers(0, 2, size=size_of_data), -1)
+        training_data[i] = training_input
+    weights = rng.uniform(0, 1, size=(2, size_of_data))
+
+    epoch_show(training_data, weights)
+
+    # Euclidean Distance Calculation
+    previous_bmus = None
+    epoch_count = 0
+    max_epochs = 1000
+
+    while epoch_count < max_epochs:
+        epoch_count += 1
+
+        current_bmus = epoch(training_data, weights, learning_rate)
+
+        print(f"\nEpoch: {epoch_count}")
+
+
+        for data, bmu in zip(training_data, current_bmus):
+            data.unit_test = bmu
+
+        epoch_show(training_data, weights)
+
+        if previous_bmus == current_bmus:
+            print("\nFeature map converged!")
+            break
+
+        previous_bmus = current_bmus.copy()
+    else:
+        print("\nMaximum epoch limit reached.")
 
 
 if __name__ == "__main__":
