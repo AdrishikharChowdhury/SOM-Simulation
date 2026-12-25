@@ -1,6 +1,5 @@
 import numpy as np
 
-from .display import epoch_show
 from .models import TrainingData
 from .training import epoch_loop
 
